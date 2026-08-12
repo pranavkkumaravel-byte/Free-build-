@@ -15,8 +15,10 @@ async function main() {
     create: { code: 'es', name: 'Spanish' },
   })
 
-  const lesson = await prisma.lesson.create({
-    data: {
+  const lesson = await prisma.lesson.upsert({
+    where: { title: 'Basic Greetings (English → Spanish)' },
+    update: {},
+    create: {
       title: 'Basic Greetings (English → Spanish)',
       description: 'Common greetings and polite phrases',
       languageId: spanish.id,
@@ -30,7 +32,14 @@ async function main() {
     },
   })
 
-  console.log({ english, spanish, lesson })
+  // demo user for local testing (used by PracticeClient)
+  const demo = await prisma.user.upsert({
+    where: { email: 'demo@example.com' },
+    update: {},
+    create: { email: 'demo@example.com', name: 'Demo User' },
+  })
+
+  console.log({ english, spanish, lesson, demo })
 }
 
 main()
