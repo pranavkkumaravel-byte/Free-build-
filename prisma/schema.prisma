@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  reviews   Review[]
+}
+
+model Language {
+  id    Int     @id @default(autoincrement())
+  code  String  @unique
+  name  String
+  lessons Lesson[]
+}
+
+model Lesson {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  languageId  Int
+  language    Language @relation(fields: [languageId], references: [id])
+  items       Item[]
+  createdAt   DateTime @default(now())
+}
+
+model Item {
+  id        Int      @id @default(autoincrement())
+  front     String
+  back      String
+  lessonId  Int
+  lesson    Lesson   @relation(fields: [lessonId], references: [id])
+  reviews   Review[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  itemId    Int
+  efactor   Float    @default(2.5)
+  interval  Int      @default(0) // days
+  reviews   Int      @default(0)
+  dueDate   DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  item      Item     @relation(fields: [itemId], references: [id])
+  updatedAt DateTime @updatedAt
+}
